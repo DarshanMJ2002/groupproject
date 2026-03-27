@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Area | Talentrock</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+</head>
+
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; background: #050b18;">
+
+    <!-- Background orbs -->
+    <div style="position:fixed; inset:0; pointer-events:none; z-index:0;">
+        <div
+            style="position:absolute; width:500px; height:500px; border-radius:50%; background:#ef4444; filter:blur(150px); opacity:0.1; top:50%; left:50%; transform:translate(-50%,-50%);">
+        </div>
+    </div>
+
+    <div style="position:relative; z-index:1; width:100%; max-width:400px; padding:2rem;">
+        <div class="text-center mb-4">
+            <h1 style="color:white; font-size:1.8rem;">🛡️ Admin Access</h1>
+            <p class="text-secondary-color mt-2" style="font-size:0.85rem;">Authorized Personnel Only</p>
+        </div>
+
+        <div class="card"
+            style="background:#0d1425; border:1px solid rgba(239,68,68,0.3); border-top: 4px solid #ef4444;">
+            <div class="card-body">
+                <div th:if="${error}" class="alert alert-error">⚠️ <span th:text="${error}"></span></div>
+                <div th:if="${message}" class="alert alert-success">✅ <span th:text="${message}"></span></div>
+                <div th:if="${param.logout}" class="alert alert-info">You have been logged out successfully.</div>
+
+                <form th:action="@{/login}" method="post">
+                    <!-- Hidden input to enforce role check in SuccessHandler -->
+                    <input type="hidden" name="loginRole" th:value="${loginRole}" />
+
+                    <div class="form-group">
+                        <label class="form-label" style="color:var(--text-muted)">Admin Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Admin username"
+                            style="background:rgba(255,255,255,0.05); color:white; border-color:rgba(255,255,255,0.1);"
+                            required autocomplete="username" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="color:var(--text-muted)">Secure Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Password"
+                            style="background:rgba(255,255,255,0.05); color:white; border-color:rgba(255,255,255,0.1);"
+                            required autocomplete="current-password" />
+                    </div>
+                    <button type="submit" class="btn btn-primary"
+                        style="width:100%; margin-top:0.5rem; background:#ef4444; border-color:#ef4444; box-shadow:0 0 15px rgba(239,68,68,0.4);">Authenticate
+                        →</button>
+                </form>
+            </div>
+        </div>
+        <div class="text-center mt-3">
+            <a href="/" class="text-muted text-xs" style="text-decoration:none;">← Return to main site</a>
+        </div>
+    </div>
+</body>
+
+</html>

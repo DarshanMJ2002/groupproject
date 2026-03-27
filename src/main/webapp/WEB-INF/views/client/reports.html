@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Reports | Talentrock</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+</head>
+
+<body>
+    <div class="app-layout">
+        <div th:replace="~{fragments/client-sidebar :: client-sidebar}"></div>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">My Reports</h1>
+                    <p class="text-muted">History of reports submitted against freelancers</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+
+            <div class="card">
+                <div class="card-body" style="overflow-x: auto;">
+                    <table class="data-table" th:if="${reports != null and !reports.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th>Report Date</th>
+                                <th>Freelancer</th>
+                                <th>Project</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="report : ${reports}">
+                                <td th:text="${#temporals.format(report.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                                <td th:text="${report.freelancer.fullName}">Freelancer</td>
+                                <td th:text="${report.project.title}">Project</td>
+                                <td th:text="${report.reason}">Reason</td>
+                                <td>
+                                    <span th:switch="${report.status}">
+                                        <span th:case="'PENDING'" class="project-badge badge-pending">Pending</span>
+                                        <span th:case="'REVIEWED'" class="project-badge badge-progress">Reviewed</span>
+                                        <span th:case="'RESOLVED'" class="project-badge badge-completed">Resolved</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${reports == null or reports.isEmpty()}" style="padding: 2rem; text-align: center;">
+                        <p class="text-muted">You haven't submitted any reports yet.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

@@ -59,6 +59,9 @@
                                     <span th:case="'APPROVED'" class="project-badge badge-completed">✅ Approved &
                                         Paid</span>
                                     <span th:case="'REJECTED'" class="project-badge badge-cancelled">❌ Rejected</span>
+                                    <span th:case="'REVISION_REQUESTED'" class="project-badge"
+                                        style="background:rgba(251,146,60,0.15);color:#f97316;">🔄 Revision
+                                        Requested</span>
                                 </span>
                             </div>
                         </div>
@@ -66,15 +69,35 @@
                         <p class="text-secondary-color text-sm mb-2" th:if="${milestone.description}"
                             th:text="${milestone.description}"></p>
 
-                        <div th:if="${milestone.clientFeedback}" class="alert alert-error" style="font-size:0.85rem;">
+                        <!-- Show revision feedback if revision was requested -->
+                        <div th:if="${milestone.status.name() == 'REVISION_REQUESTED'}" class="mb-3 p-3 rounded"
+                            style="background:rgba(251,146,60,0.1); border:1px solid rgba(251,146,60,0.3);">
+                            <div class="text-xs font-bold mb-1" style="color:#f97316;">🔄 REVISION REQUESTED</div>
+                            <p class="text-sm" style="color:var(--text-primary);" th:text="${milestone.clientFeedback}">
+                            </p>
+                        </div>
+                        <div th:if="${milestone.clientFeedback != null and milestone.status.name() != 'REVISION_REQUESTED'}"
+                            class="alert alert-error mb-3" style="font-size:0.85rem;">
                             💬 Client Feedback: <span th:text="${milestone.clientFeedback}"></span>
                         </div>
 
-                        <!-- Submit button for PENDING or REJECTED milestones -->
+                        <!-- Submit button for PENDING, IN_PROGRESS, REJECTED, or REVISION_REQUESTED milestones -->
                         <div
-                            th:if="${milestone.status.name() == 'PENDING' or milestone.status.name() == 'IN_PROGRESS' or milestone.status.name() == 'REJECTED'}">
-                            <form th:action="@{/freelancer/milestone/{id}/submit(id=${milestone.id})}" method="post">
-                                <button type="submit" class="btn btn-primary btn-sm">📨 Submit for Review</button>
+                            th:if="${milestone.status.name() == 'PENDING' or milestone.status.name() == 'IN_PROGRESS' or milestone.status.name() == 'REJECTED' or milestone.status.name() == 'REVISION_REQUESTED'}">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSubmitForm(this)"
+                                th:text="${milestone.status.name() == 'REVISION_REQUESTED' ? '🔄 Resubmit for Review' : '📨 Submit for Review'}">Submit</button>
+                            <form th:id="'submit-form-' + ${milestone.id}"
+                                th:action="@{/freelancer/milestone/{id}/submit(id=${milestone.id})}" method="post"
+                                style="display:none; margin-top:10px;" class="card p-3">
+                                <label class="form-label text-xs font-bold">WORK SUBMISSION (URL)</label>
+                                <input type="url" name="deliveryUrl"
+                                    placeholder="e.g. Google Drive link, GitHub repo, live site URL..."
+                                    class="form-control mb-2" required />
+                                <div class="flex gap-2 mt-2">
+                                    <button type="submit" class="btn btn-primary btn-sm">Confirm Submit</button>
+                                    <button type="button" class="btn btn-outline btn-sm"
+                                        onclick="this.parentElement.parentElement.style.display='none'">Cancel</button>
+                                </div>
                             </form>
                         </div>
                     </div>
@@ -82,6 +105,17 @@
             </div>
         </main>
     </div>
+
+    <script>
+        function toggleSubmitForm(btn) {
+            const form = btn.nextElementSibling;
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+            } else {
+                form.style.display = 'none';
+            }
+        }
+    </script>
 </body>
 
 </html>

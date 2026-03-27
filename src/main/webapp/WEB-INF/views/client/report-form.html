@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Freelancer | Talentrock</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+</head>
+
+<body>
+    <div class="app-layout">
+        <div th:replace="~{fragments/client-sidebar :: client-sidebar}"></div>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <a th:href="@{/client/project/{id}(id=${project.id})}" class="text-muted text-sm"
+                        style="display:inline-flex;align-items:center;gap:4px;margin-bottom:8px;">← Back to Project</a>
+                    <h1 class="page-title">Report Freelancer</h1>
+                </div>
+            </div>
+
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <div class="card-header">🚩 Report Form</div>
+                <div class="card-body">
+                    <form th:action="@{/client/report/submit}" method="post">
+                        <input type="hidden" name="freelancerId" th:value="${freelancer.id}" />
+                        <input type="hidden" name="projectId" th:value="${project.id}" />
+
+                        <div class="grid grid-2 mb-4" style="gap:1rem;">
+                            <div>
+                                <label class="form-label">Project</label>
+                                <input type="text" class="form-control" th:value="${project.title}" readonly />
+                            </div>
+                            <div>
+                                <label class="form-label">Freelancer</label>
+                                <input type="text" class="form-control" th:value="${freelancer.fullName}" readonly />
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">Reason for Report</label>
+                            <select name="reason" class="form-control" required>
+                                <option value="" disabled selected>Select a reason</option>
+                                <option value="NOT_DOING_WORK">Not doing work</option>
+                                <option value="CHEATING_FRAUD">Cheating / Fraud</option>
+                                <option value="POOR_COMMUNICATION">Poor communication</option>
+                                <option value="MISSED_DEADLINE">Missed deadline</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="5"
+                                placeholder="Provide details about the issue..." required></textarea>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">Proof (Optional)</label>
+                            <input type="file" id="proofInput" class="form-control" accept="image/*" />
+                            <input type="hidden" name="proofBase64" id="proofBase64" />
+                            <p class="text-xs text-muted mt-1">Upload an image as proof (screenshots, etc.)</p>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button type="submit" class="btn btn-primary" style="flex:1;">Submit Report</button>
+                            <a th:href="@{/client/project/{id}(id=${project.id})}" class="btn btn-ghost"
+                                style="flex:1; text-align:center;">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('proofInput').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    document.getElementById('proofBase64').value = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+
+</html>

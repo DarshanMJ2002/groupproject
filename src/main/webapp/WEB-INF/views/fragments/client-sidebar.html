@@ -23,6 +23,10 @@
                 th:classappend="${currentPage == 'profile' ? 'active' : ''}">
                 <span class="icon">👤</span> My Profile
             </a>
+            <a th:href="@{/client/reports}" class="sidebar-link"
+                th:classappend="${currentPage == 'reports' ? 'active' : ''}">
+                <span class="icon">🚩</span> My Reports
+            </a>
         </div>
 
         <div class="sidebar-section">

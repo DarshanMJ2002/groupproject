@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Detail | Admin | Talentrock</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+    <div class="app-layout">
+        <div th:replace="~{fragments/admin-sidebar :: admin-sidebar}"></div>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <a href="/admin/reports" class="text-muted text-sm">← Back to Reports</a>
+                    <h1 class="page-title">Report Investigation</h1>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+
+            <div class="grid grid-2" style="grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+                <!-- Main Report Info -->
+                <div class="flex flex-col gap-4">
+                    <div class="card">
+                        <div class="card-header">📄 Report Details</div>
+                        <div class="card-body">
+                            <div class="grid grid-2 mb-4" style="gap:1rem;">
+                                <div>
+                                    <label class="text-xs text-muted font-bold uppercase">Reason</label>
+                                    <div class="font-bold text-lg" th:text="${report.reason}">Reason</div>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-muted font-bold uppercase">Status</label>
+                                    <div th:text="${report.status}">Status</div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="text-xs text-muted font-bold uppercase">Description</label>
+                                <p th:text="${report.description}" style="line-height:1.6;"></p>
+                            </div>
+                            <div th:if="${report.proofFile}" class="mb-4">
+                                <label class="text-xs text-muted font-bold uppercase">Submitted Proof</label>
+                                <div class="mt-2">
+                                    <img th:src="${report.proofFile}"
+                                        style="max-width:100%; border-radius:8px; border:1px solid var(--bg-border);" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">🔨 Admin Actions</div>
+                        <div class="card-body">
+                            <div class="flex gap-2 mb-4">
+                                <form th:action="@{/admin/reports/{id}/action(id=${report.id})}" method="post"
+                                    style="flex:1;">
+                                    <input type="hidden" name="actionType" value="WARN" />
+                                    <input type="text" name="notes" placeholder="Warning message..."
+                                        class="form-control mb-2" required />
+                                    <button type="submit" class="btn btn-secondary w-full">Warn Freelancer</button>
+                                </form>
+                                <form th:action="@{/admin/reports/{id}/action(id=${report.id})}" method="post"
+                                    style="flex:1;">
+                                    <input type="hidden" name="actionType" value="BLOCK" />
+                                    <button type="submit" class="btn btn-danger w-full"
+                                        onclick="return confirm('Block this user?')">Block Freelancer</button>
+                                </form>
+                            </div>
+                            <div class="divider"></div>
+                            <div class="flex gap-2">
+                                <a th:href="@{/admin/reports/{id}/dispute(id=${report.id})}"
+                                    class="btn btn-primary w-full text-center">Resolve Dispute (Money)</a>
+                                <form th:action="@{/admin/reports/{id}/action(id=${report.id})}" method="post"
+                                    style="flex:1;">
+                                    <input type="hidden" name="actionType" value="RESOLVE" />
+                                    <button type="submit" class="btn btn-success w-full">Mark as Resolved</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Log -->
+                    <div class="card" th:if="${actions != null and !actions.isEmpty()}">
+                        <div class="card-header">📜 Decision History</div>
+                        <div class="card-body">
+                            <div th:each="action : ${actions}" class="mb-3 p-3 rounded"
+                                style="background:var(--bg-active);">
+                                <div class="flex-between mb-1">
+                                    <span class="font-bold" th:text="${action.actionTaken}">Action</span>
+                                    <span class="text-xs text-muted"
+                                        th:text="${#temporals.format(action.actionDate, 'dd MMM, HH:mm')}">Date</span>
+                                </div>
+                                <p class="text-sm" th:text="${action.notes}"></p>
+                                <div class="text-xs text-muted mt-1" th:text="${'By Admin: ' + action.admin.username}">
+                                    By</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entity Info -->
+                <div class="flex flex-col gap-4">
+                    <div class="card">
+                        <div class="card-header">👤 Involved Parties</div>
+                        <div class="card-body">
+                            <div class="mb-4">
+                                <label class="text-xs text-muted font-bold uppercase">Client</label>
+                                <div class="font-bold" th:text="${report.client.fullName}">Name</div>
+                                <div class="text-sm text-muted" th:text="${report.client.email}">Email</div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-muted font-bold uppercase">Freelancer</label>
+                                <div class="font-bold" th:text="${report.freelancer.fullName}">Name</div>
+                                <div class="text-sm text-muted" th:text="${report.freelancer.email}">Email</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">📁 Project Context</div>
+                        <div class="card-body">
+                            <div class="font-bold" th:text="${report.project.title}">Title</div>
+                            <div class="text-sm text-muted mb-2" th:text="${report.project.status}">Status</div>
+                            <a th:href="@{/admin/projects}" class="text-primary-color text-xs">View Project Details
+                                →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

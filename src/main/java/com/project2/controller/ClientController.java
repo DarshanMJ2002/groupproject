@@ -104,9 +104,20 @@ public class ClientController {
     @PostMapping("/project/{projectId}/accept-bid/{bidId}")
     public String acceptBid(@PathVariable Long projectId, @PathVariable Long bidId,
             Authentication auth, RedirectAttributes redirectAttrs) {
-        Bid bid = bidService.findById(bidId).orElseThrow();
-        projectService.assignFreelancer(projectId, bid.getFreelancer());
-        redirectAttrs.addFlashAttribute("success", "Bid accepted! Project is now in progress.");
+        try {
+            bidService.acceptBid(bidId);
+            redirectAttrs.addFlashAttribute("success", "Bid accepted! Project is now in progress.");
+        } catch (Exception e) {
+            redirectAttrs.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/client/project/" + projectId;
+    }
+
+    @PostMapping("/project/{projectId}/reject-bid/{bidId}")
+    public String rejectBid(@PathVariable Long projectId, @PathVariable Long bidId,
+            RedirectAttributes redirectAttrs) {
+        bidService.rejectBid(bidId);
+        redirectAttrs.addFlashAttribute("success", "Bid rejected.");
         return "redirect:/client/project/" + projectId;
     }
 
@@ -136,13 +147,19 @@ public class ClientController {
         return "redirect:/client/project/" + m.getProject().getId();
     }
 
+    @PostMapping("/milestone/{id}/revision")
+    public String requestRevision(@PathVariable Long id, @RequestParam String feedback,
+            RedirectAttributes redirectAttrs) {
+        Milestone m = milestoneService.findById(id).orElseThrow();
+        milestoneService.requestRevision(id, feedback);
+        redirectAttrs.addFlashAttribute("success", "Revision requested successfully.");
+        return "redirect:/client/project/" + m.getProject().getId();
+    }
+
     @PostMapping("/milestone/{id}/reject")
     public String rejectMilestone(@PathVariable Long id, @RequestParam String feedback,
             RedirectAttributes redirectAttrs) {
-        Milestone m = milestoneService.findById(id).orElseThrow();
-        milestoneService.rejectMilestone(id, feedback);
-        redirectAttrs.addFlashAttribute("error", "Milestone rejected.");
-        return "redirect:/client/project/" + m.getProject().getId();
+        return requestRevision(id, feedback, redirectAttrs);
     }
 
     @GetMapping("/wallet")

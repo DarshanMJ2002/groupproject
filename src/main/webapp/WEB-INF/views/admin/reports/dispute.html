@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dispute Resolution | Admin | Talentrock</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+    <div class="app-layout">
+        <div th:replace="~{fragments/admin-sidebar :: admin-sidebar}"></div>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <a th:href="@{/admin/reports/{id}(id=${report.id})}" class="text-muted text-sm">← Back to Report</a>
+                    <h1 class="page-title">Dispute Resolution</h1>
+                </div>
+            </div>
+
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div class="card-header">💰 Money Dispute Management</div>
+                <div class="card-body">
+                    <p class="mb-4 text-sm text-muted">Select how the held payment should be distributed between the
+                        parties.</p>
+
+                    <form th:action="@{/admin/reports/{id}/dispute/resolve(id=${report.id})}" method="post">
+                        <div class="form-group mb-4">
+                            <label class="form-label">Resolution Option</label>
+                            <select name="resolution" class="form-control" required>
+                                <option value="" disabled selected>Select Outcome</option>
+                                <option value="REFUND_CLIENT">Refund full payment to Client</option>
+                                <option value="RELEASE_FREELANCER">Release full payment to Freelancer</option>
+                                <option value="SPLIT_50_50">Split payment (50% Client / 50% Freelancer)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">Total Amount in Dispute (₹)</label>
+                            <input type="number" name="amount" class="form-control"
+                                th:value="${report.project.budgetMax}" step="0.01" required />
+                            <p class="text-xs text-muted mt-1">Verify the actual escrow amount before resolving.</p>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button type="submit" class="btn btn-primary w-full">Finalize Decision</button>
+                            <a th:href="@{/admin/reports/{id}(id=${report.id})}"
+                                class="btn btn-ghost w-full text-center">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

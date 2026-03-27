@@ -25,6 +25,9 @@
                 th:classappend="${currentPage == 'subscriptions' ? 'active' : ''}">
                 <span class="icon">💳</span> Subscriptions
             </a>
+            <a href="/admin/reports" class="sidebar-link" th:classappend="${currentPage == 'reports' ? 'active' : ''}">
+                <span class="icon">🚩</span> Manage Reports
+            </a>
             <a href="/admin/messages" class="sidebar-link" th:classappend="${currentPage == 'messages' ? 'active' : ''}"
                 style="position:relative;">
                 <span class="icon">📬</span> Messages

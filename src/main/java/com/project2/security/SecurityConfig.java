@@ -13,8 +13,13 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-@RequiredArgsConstructor
 public class SecurityConfig {
+
+        private final CustomAuthenticationSuccessHandler successHandler;
+
+        public SecurityConfig(CustomAuthenticationSuccessHandler successHandler) {
+                this.successHandler = successHandler;
+        }
 
         @Bean
         public PasswordEncoder passwordEncoder() {
@@ -30,7 +35,7 @@ public class SecurityConfig {
         public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
                 http
                                 .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers("/", "/register", "/login", "/verify-otp", "/css/**", "/js/**",
+                                                .requestMatchers("/", "/register", "/login", "/login/**", "/verify-otp", "/css/**", "/js/**",
                                                                 "/images/**",
                                                                 "/about", "/contact", "/contact/send", "/pricing",
                                                                 "/hire/**", "/profile/**", "/chat/ai-reply")
@@ -44,7 +49,7 @@ public class SecurityConfig {
                                 .formLogin(form -> form
                                                 .loginPage("/login")
                                                 .loginProcessingUrl("/login")
-                                                .defaultSuccessUrl("/dashboard", true)
+                                                .successHandler(successHandler)
                                                 .failureUrl("/login?error=true")
                                                 .permitAll())
                                 .logout(logout -> logout

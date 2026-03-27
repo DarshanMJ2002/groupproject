@@ -226,7 +226,29 @@
             Talentrock
         </a>
         <div>
-            <a href="/login" class="btn btn-ghost">Login</a>
+            <div style="position: relative; display: inline-block;"
+                onmouseleave="this.querySelector('.dropdown-menu').style.display='none'">
+                <a href="javascript:void(0)" class="btn btn-ghost"
+                    onmouseover="this.nextElementSibling.style.display='block'">Login ▼</a>
+                <div class="dropdown-menu"
+                    style="display: none; position: absolute; top: 100%; right: 0; background: var(--bg-card); border: 1px solid var(--bg-border); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000; min-width: 180px; padding: 0.5rem 0;">
+                    <a href="/login/client"
+                        style="display: block; padding: 0.7rem 1rem; color: var(--text-color); text-decoration: none; font-weight: 500; font-size: 0.9rem;"
+                        onmouseover="this.style.background='var(--primary)'; this.style.color='white'"
+                        onmouseout="this.style.background='transparent'; this.style.color='var(--text-color)'">💼 Login
+                        as Client</a>
+                    <a href="/login/freelancer"
+                        style="display: block; padding: 0.7rem 1rem; color: var(--text-color); text-decoration: none; font-weight: 500; font-size: 0.9rem;"
+                        onmouseover="this.style.background='var(--primary)'; this.style.color='white'"
+                        onmouseout="this.style.background='transparent'; this.style.color='var(--text-color)'">🎨 Login
+                        as Freelancer</a>
+                    <a href="/login/admin"
+                        style="display: block; padding: 0.7rem 1rem; color: var(--text-color); text-decoration: none; font-weight: 500; font-size: 0.9rem;"
+                        onmouseover="this.style.background='var(--primary)'; this.style.color='white'"
+                        onmouseout="this.style.background='transparent'; this.style.color='var(--text-color)'">🛡️ Login
+                        as Admin</a>
+                </div>
+            </div>
         </div>
     </nav>
 

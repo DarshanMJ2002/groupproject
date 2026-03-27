@@ -15,12 +15,17 @@ public class MilestoneService {
     private final MilestoneRepository milestoneRepository;
     private final UserService userService;
     private final WalletTransactionRepository walletTransactionRepository;
+    private final ProjectRepository projectRepository;
+    private final NotificationService notificationService;
 
     public MilestoneService(MilestoneRepository milestoneRepository, UserService userService,
-            WalletTransactionRepository walletTransactionRepository) {
+            WalletTransactionRepository walletTransactionRepository, ProjectRepository projectRepository,
+            NotificationService notificationService) {
         this.milestoneRepository = milestoneRepository;
         this.userService = userService;
         this.walletTransactionRepository = walletTransactionRepository;
+        this.projectRepository = projectRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -39,10 +44,13 @@ public class MilestoneService {
     }
 
     @Transactional
-    public void submitMilestone(Long milestoneId) {
+    public void submitMilestone(Long milestoneId, String deliveryFilePath) {
         Milestone m = milestoneRepository.findById(milestoneId)
                 .orElseThrow(() -> new RuntimeException("Milestone not found"));
         m.setStatus(MilestoneStatus.SUBMITTED);
+        if (deliveryFilePath != null && !deliveryFilePath.trim().isEmpty()) {
+            m.setDeliveryFilePath(deliveryFilePath);
+        }
         milestoneRepository.save(m);
     }
 
@@ -53,34 +61,51 @@ public class MilestoneService {
         m.setStatus(MilestoneStatus.APPROVED);
         milestoneRepository.save(m);
 
-        // Release payment: deduct 5% commission, pay freelancer
+        // Release payment
         Project project = m.getProject();
         User freelancer = project.getAssignedFreelancer();
         User client = project.getClient();
 
         if (m.getAmount() != null && freelancer != null && client != null) {
-            // Deduct full amount from client
             userService.deductFromWallet(client, m.getAmount(), "Payment for milestone: " + m.getTitle());
-
-            // Deduct 5% commission and pay freelancer
             java.math.BigDecimal commission = m.getAmount().multiply(new java.math.BigDecimal("0.05"));
             java.math.BigDecimal freelancerPayment = m.getAmount().subtract(commission);
             userService.addToWallet(freelancer, freelancerPayment, "Payment for milestone: " + m.getTitle());
 
-            // Update performance score
             double currentScore = freelancer.getPerformanceScore() != null ? freelancer.getPerformanceScore() : 5.0;
             freelancer.setPerformanceScore(Math.min(10.0, currentScore + 0.1));
             userService.save(freelancer);
+            
+            notificationService.send(freelancer, "Milestone Approved! 💰", 
+                "Your milestone '" + m.getTitle() + "' was approved and ₹" + freelancerPayment + " added to wallet.", "MILESTONE_APPROVED", "/freelancer/dashboard");
+        }
+
+        // Check if all milestones are approved to complete project
+        List<Milestone> allMilestones = milestoneRepository.findByProjectOrderByOrderIndexAsc(project);
+        boolean allApproved = allMilestones.stream().allMatch(ms -> ms.getStatus() == MilestoneStatus.APPROVED);
+        if (allApproved && !allMilestones.isEmpty()) {
+            project.setStatus(ProjectStatus.COMPLETED);
+            projectRepository.save(project);
+            notificationService.send(client, "Project Completed! ✅", "All milestones for '" + project.getTitle() + "' are finished.", "PROJECT_COMPLETED", "/client/dashboard");
+            notificationService.send(freelancer, "Project Completed! ✅", "Great job! Project '" + project.getTitle() + "' is marked as completed.", "PROJECT_COMPLETED", "/freelancer/dashboard");
         }
     }
 
     @Transactional
-    public void rejectMilestone(Long milestoneId, String feedback) {
+    public void requestRevision(Long milestoneId, String feedback) {
         Milestone m = milestoneRepository.findById(milestoneId)
                 .orElseThrow(() -> new RuntimeException("Milestone not found"));
-        m.setStatus(MilestoneStatus.REJECTED);
+        m.setStatus(MilestoneStatus.REVISION_REQUESTED);
         m.setClientFeedback(feedback);
         milestoneRepository.save(m);
+        
+        notificationService.send(m.getProject().getAssignedFreelancer(), "Revision Requested 🔄", 
+            "The client requested a revision for '" + m.getTitle() + "': " + feedback, "MILESTONE_REVISION", "/freelancer/dashboard");
+    }
+
+    @Transactional
+    public void rejectMilestone(Long milestoneId, String feedback) {
+        requestRevision(milestoneId, feedback); // Alias for consistency with new requirements
     }
 
     @Transactional

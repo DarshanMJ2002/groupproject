@@ -67,7 +67,8 @@
                                     </span>
                                 </td>
                                 <td style="font-weight:600;"
-                                    th:text="${u.performanceScore != null ? u.performanceScore + '/10' : '5.0/10'}">5.0
+                                    th:text="${u.performanceScore != null ? #numbers.formatDecimal(u.performanceScore, 1, 1) + '/10' : '5.0/10'}">
+                                    5.0
                                 </td>
                                 <td style="font-weight:600; color:var(--secondary);"
                                     th:text="${#numbers.formatDecimal(u.walletBalance, 1, 0)}">0</td>

@@ -23,9 +23,32 @@ public class AuthController {
             Model model) {
         if (error != null)
             model.addAttribute("error", "Invalid username or password.");
+        if ("role_mismatch".equals(error))
+            model.addAttribute("error", "Access denied: Incorrect portal for your role.");
         if (logout != null)
             model.addAttribute("message", "You have been logged out.");
         return "auth/login";
+    }
+
+    @GetMapping("/login/client")
+    public String loginClientPage(@RequestParam(name = "error", required = false) String error, Model model) {
+        if (error != null) model.addAttribute("error", "role_mismatch".equals(error) ? "Incorrect portal. Please login through the Freelancer or Admin portal." : "Invalid username or password.");
+        model.addAttribute("loginRole", "client");
+        return "auth/login-client";
+    }
+
+    @GetMapping("/login/freelancer")
+    public String loginFreelancerPage(@RequestParam(name = "error", required = false) String error, Model model) {
+        if (error != null) model.addAttribute("error", "role_mismatch".equals(error) ? "Incorrect portal. Please login through the Client or Admin portal." : "Invalid username or password.");
+        model.addAttribute("loginRole", "freelancer");
+        return "auth/login-freelancer";
+    }
+
+    @GetMapping("/login/admin")
+    public String loginAdminPage(@RequestParam(name = "error", required = false) String error, Model model) {
+        if (error != null) model.addAttribute("error", "role_mismatch".equals(error) ? "Incorrect portal." : "Invalid username or password.");
+        model.addAttribute("loginRole", "admin");
+        return "auth/login-admin";
     }
 
     @GetMapping("/register")

@@ -154,9 +154,9 @@ public class FreelancerController {
     }
 
     @PostMapping("/milestone/{id}/submit")
-    public String submitMilestone(@PathVariable Long id, RedirectAttributes redirectAttrs) {
+    public String submitMilestone(@PathVariable Long id, @RequestParam(required = false) String deliveryUrl, RedirectAttributes redirectAttrs) {
         Milestone m = milestoneService.findById(id).orElseThrow();
-        milestoneService.submitMilestone(id);
+        milestoneService.submitMilestone(id, deliveryUrl);
         redirectAttrs.addFlashAttribute("success", "Milestone submitted for review!");
         return "redirect:/freelancer/active-project/" + m.getProject().getId();
     }
